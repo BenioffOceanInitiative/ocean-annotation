@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Clock } from 'lucide-react';
+import { Progress } from '@/components/ui/progress';
 
 interface TimerProps {
   duration: number; // in seconds
