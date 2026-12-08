@@ -38,7 +38,6 @@ const OceanAnnotationGamePage = () => {
   const [imageSubmitted, setImageSubmitted] = useState(false);
   const [availableLabels, setAvailableLabels] = useState<string[]>(['Whale', 'Fish']);
   const [showGroundTruth, setShowGroundTruth] = useState(false);
-  const [currentRound, setCurrentRound] = useState(1);
   const [currentImages, setCurrentImages] = useState<OceanImage[]>([]);
   const [cumulativeScore, setCumulativeScore] = useState(0);
   const [showCompletionDialog, setShowCompletionDialog] = useState(false);
@@ -60,10 +59,10 @@ const OceanAnnotationGamePage = () => {
 
   const TIMER_DURATION = 30; // 1 minute in seconds
 
-  // Load initial images based on round and set available labels from the entire set
-  useEffect(() => {
-    // Get images for the current round, ensuring they all have annotations
-    const imageSet = getProgressiveImageSet(currentRound);
+  // Pick a fresh random set of images and set available labels from the entire set
+  const loadNewImageSet = () => {
+    // Get a random set of images, ensuring they all have annotations
+    const imageSet = getProgressiveImageSet();
     const validImages = imageSet.filter(img => img.targetAnnotations.length > 0);
     setCurrentImages(validImages);
 
@@ -78,11 +77,14 @@ const OceanAnnotationGamePage = () => {
       }
     }
 
-    // Only select an image if we have valid images and no image is currently selected
-    if (validImages.length > 0 && !selectedImage) {
-      setSelectedImage(validImages[0]);
-    }
-  }, [currentRound]);
+    // Start on the first image of the new set
+    setSelectedImage(validImages.length > 0 ? validImages[0] : null);
+  };
+
+  // Load the initial images
+  useEffect(() => {
+    loadNewImageSet();
+  }, []);
 
   useEffect(() => {
     if (!selectedImage) return;
@@ -266,10 +268,8 @@ const OceanAnnotationGamePage = () => {
     // Reset cumulative score and annotated images when trying again
     setCumulativeScore(0);
     setAnnotatedImages(new Set());
-    // Select the first image
-    if (currentImages.length > 0) {
-      setSelectedImage(currentImages[0]);
-    }
+    // Pick a new random set of images and select the first one
+    loadNewImageSet();
     // Reset timer state but don't start it yet - wait for Start Game
     setIsTimerRunning(false);
     setHasStartedAnnotating(false);

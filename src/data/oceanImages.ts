@@ -13,6 +13,14 @@ import DJI_0998_000144 from './images/DJI_0998_000144.jpg';
 import DJI_0998_000308 from './images/DJI_0998_000308.jpg';
 import DJI_0998_000312 from './images/DJI_0998_000312.jpg';
 import DJI_0998_000334 from './images/DJI_0998_000334.jpg';
+// Shark frames added from the sharkeye_training_data bucket
+import lowConf_DJI_0031 from './images/DJI_0031_shark4_time0157_det2_avgConf48_bestConf43_len15ft6in.jpg';
+import lowConf_DJI_0002 from './images/DJI_0002_shark4_time0215_det1_avgConf41_bestConf41_len6ft1in.jpg';
+import highConf_DJI_0008 from './images/DJI_0008_shark1_time0359_det100_avgConf68_bestConf40_len18ft2in.jpg';
+import highConf_DJI_0025 from './images/DJI_0025_shark1_time0311_det100_avgConf80_bestConf82_len25ft7in.jpg';
+import std_2020_DJI_0475_frame96 from './images/all_data__yolo_image_format__2020__DJI_0475_Trim_2__frame96.jpg';
+import std_2019_DJI_0382_frame996 from './images/all_data__yolo_image_format__2019__DJI_0382_Trim_1__frame996.jpg';
+import std_2020_DJI_0377_frame84 from './images/all_data__yolo_image_format__2020__DJI_0377_Trim_3__frame84.jpg';
 
 // Image mapping
 const imageMap: Record<string, string> = {
@@ -27,6 +35,13 @@ const imageMap: Record<string, string> = {
   "DJI_0998_000308.jpg": DJI_0998_000308,
   "DJI_0998_000312.jpg": DJI_0998_000312,
   "DJI_0998_000334.jpg": DJI_0998_000334,
+  "DJI_0031_shark4_time0157_det2_avgConf48_bestConf43_len15ft6in.jpg": lowConf_DJI_0031,
+  "DJI_0002_shark4_time0215_det1_avgConf41_bestConf41_len6ft1in.jpg": lowConf_DJI_0002,
+  "DJI_0008_shark1_time0359_det100_avgConf68_bestConf40_len18ft2in.jpg": highConf_DJI_0008,
+  "DJI_0025_shark1_time0311_det100_avgConf80_bestConf82_len25ft7in.jpg": highConf_DJI_0025,
+  "all_data__yolo_image_format__2020__DJI_0475_Trim_2__frame96.jpg": std_2020_DJI_0475_frame96,
+  "all_data__yolo_image_format__2019__DJI_0382_Trim_1__frame996.jpg": std_2019_DJI_0382_frame996,
+  "all_data__yolo_image_format__2020__DJI_0377_Trim_3__frame84.jpg": std_2020_DJI_0377_frame84,
 };
 
 export interface OceanImage {
@@ -139,31 +154,30 @@ export const imagesByDifficulty = {
   hard: oceanImages.filter(img => img.difficulty === 'hard' && img.targetAnnotations.length > 0)
 };
 
-// Helper function to get random elements from an array
+// Helper function to get random elements from an array (Fisher-Yates shuffle)
 const getRandomElements = <T>(array: T[], count: number): T[] => {
   // Make a copy of the array to avoid modifying the original
-  const shuffled = [...array].sort(() => 0.5 - Math.random());
+  const shuffled = [...array];
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+  }
   // Return the specified number of elements
   return shuffled.slice(0, Math.min(count, array.length));
 };
 
-// Function to get a random subset of images with specified difficulty distribution
-export const getProgressiveImageSet = (round: number = 1, imagesPerRound: number = 6): OceanImage[] => {
-  // Filter out images with zero annotations first
+const difficultyOrder: Record<OceanImage['difficulty'], number> = { easy: 0, medium: 1, hard: 2 };
+
+// Function to get a random set of images, shown in order of difficulty (easy → medium → hard)
+export const getProgressiveImageSet = (imagesPerRound: number = 6): OceanImage[] => {
+  // Only use images that have annotations
   const imagesWithAnnotations = oceanImages.filter(img => img.targetAnnotations.length > 0);
-  
-  // Group by difficulty (using only images with annotations)
-  const easyImages = imagesWithAnnotations.filter(img => img.difficulty === 'easy');
-  const mediumImages = imagesWithAnnotations.filter(img => img.difficulty === 'medium');
-  const hardImages = imagesWithAnnotations.filter(img => img.difficulty === 'hard');
-  
-  // Always get 3 easy, 2 medium, 1 hard images randomly
-  const selectedEasy = getRandomElements(easyImages, 3);
-  const selectedMedium = getRandomElements(mediumImages, 2);
-  const selectedHard = getRandomElements(hardImages, 1);
-  
-  // Combine images in order of difficulty (easy → medium → hard)
-  return [...selectedEasy, ...selectedMedium, ...selectedHard];
+
+  // Pick randomly from the whole pool so every image has the same chance of appearing
+  const selected = getRandomElements(imagesWithAnnotations, imagesPerRound);
+
+  // The sort is stable, so images of the same difficulty stay in random order
+  return selected.sort((a, b) => difficultyOrder[a.difficulty] - difficultyOrder[b.difficulty]);
 };
 
 // Utility function to get all unique labels from a set of images

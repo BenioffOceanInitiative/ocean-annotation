@@ -3416,6 +3416,76 @@
             "flickr_url": "",
             "coco_url": "",
             "date_captured": 0
+        },
+        {
+            "id": 336,
+            "width": 2688,
+            "height": 1512,
+            "file_name": "DJI_0031_shark4_time0157_det2_avgConf48_bestConf43_len15ft6in.jpg",
+            "license": 0,
+            "flickr_url": "",
+            "coco_url": "",
+            "date_captured": 0
+        },
+        {
+            "id": 337,
+            "width": 2688,
+            "height": 1512,
+            "file_name": "DJI_0002_shark4_time0215_det1_avgConf41_bestConf41_len6ft1in.jpg",
+            "license": 0,
+            "flickr_url": "",
+            "coco_url": "",
+            "date_captured": 0
+        },
+        {
+            "id": 338,
+            "width": 2688,
+            "height": 1512,
+            "file_name": "DJI_0008_shark1_time0359_det100_avgConf68_bestConf40_len18ft2in.jpg",
+            "license": 0,
+            "flickr_url": "",
+            "coco_url": "",
+            "date_captured": 0
+        },
+        {
+            "id": 339,
+            "width": 2688,
+            "height": 1512,
+            "file_name": "DJI_0025_shark1_time0311_det100_avgConf80_bestConf82_len25ft7in.jpg",
+            "license": 0,
+            "flickr_url": "",
+            "coco_url": "",
+            "date_captured": 0
+        },
+        {
+            "id": 340,
+            "width": 2688,
+            "height": 1512,
+            "file_name": "all_data__yolo_image_format__2020__DJI_0475_Trim_2__frame96.jpg",
+            "license": 0,
+            "flickr_url": "",
+            "coco_url": "",
+            "date_captured": 0
+        },
+        {
+            "id": 341,
+            "width": 2688,
+            "height": 1512,
+            "file_name": "all_data__yolo_image_format__2019__DJI_0382_Trim_1__frame996.jpg",
+            "license": 0,
+            "flickr_url": "",
+            "coco_url": "",
+            "date_captured": 0
+        },
+        {
+            "id": 342,
+            "width": 2688,
+            "height": 1512,
+            "file_name": "all_data__yolo_image_format__2020__DJI_0377_Trim_3__frame84.jpg",
+            "license": 0,
+            "flickr_url": "",
+            "coco_url": "",
+            "date_captured": 0
         }
     ],
     "annotations": [
@@ -10914,6 +10984,168 @@
                 1392.62,
                 121.73,
                 119.38
+            ],
+            "iscrowd": 0,
+            "attributes": {
+                "occluded": false,
+                "rotation": 0.0
+            }
+        },
+        {
+            "id": 407,
+            "image_id": 336,
+            "category_id": 1,
+            "segmentation": [],
+            "area": 2589.492,
+            "bbox": [
+                1290.98,
+                685.01,
+                37.2,
+                69.61
+            ],
+            "iscrowd": 0,
+            "attributes": {
+                "occluded": false,
+                "rotation": 0.0
+            }
+        },
+        {
+            "id": 408,
+            "image_id": 337,
+            "category_id": 2,
+            "segmentation": [],
+            "area": 579.0621,
+            "bbox": [
+                2142.39,
+                1182.04,
+                41.87,
+                13.83
+            ],
+            "iscrowd": 0,
+            "attributes": {
+                "occluded": false,
+                "rotation": 0.0
+            }
+        },
+        {
+            "id": 409,
+            "image_id": 337,
+            "category_id": 2,
+            "segmentation": [],
+            "area": 543.0988,
+            "bbox": [
+                2590.35,
+                915.76,
+                29.71,
+                18.28
+            ],
+            "iscrowd": 0,
+            "attributes": {
+                "occluded": false,
+                "rotation": 0.0
+            }
+        },
+        {
+            "id": 410,
+            "image_id": 337,
+            "category_id": 1,
+            "segmentation": [],
+            "area": 50666.4672,
+            "bbox": [
+                1059.83,
+                662.5,
+                161.76,
+                313.22
+            ],
+            "iscrowd": 0,
+            "attributes": {
+                "occluded": false,
+                "rotation": 0.0
+            }
+        },
+        {
+            "id": 411,
+            "image_id": 338,
+            "category_id": 1,
+            "segmentation": [],
+            "area": 42460.0,
+            "bbox": [
+                1209.0,
+                639.0,
+                220.0,
+                193.0
+            ],
+            "iscrowd": 0,
+            "attributes": {
+                "occluded": false,
+                "rotation": 0.0
+            }
+        },
+        {
+            "id": 412,
+            "image_id": 339,
+            "category_id": 1,
+            "segmentation": [],
+            "area": 66712.0,
+            "bbox": [
+                1240.0,
+                849.0,
+                248.0,
+                269.0
+            ],
+            "iscrowd": 0,
+            "attributes": {
+                "occluded": false,
+                "rotation": 0.0
+            }
+        },
+        {
+            "id": 413,
+            "image_id": 340,
+            "category_id": 1,
+            "segmentation": [],
+            "area": 5479.3332,
+            "bbox": [
+                71.0,
+                869.64,
+                64.44,
+                85.03
+            ],
+            "iscrowd": 0,
+            "attributes": {
+                "occluded": false,
+                "rotation": 0.0
+            }
+        },
+        {
+            "id": 414,
+            "image_id": 341,
+            "category_id": 1,
+            "segmentation": [],
+            "area": 33901.2252,
+            "bbox": [
+                1288.3,
+                727.67,
+                206.74,
+                163.98
+            ],
+            "iscrowd": 0,
+            "attributes": {
+                "occluded": false,
+                "rotation": 0.0
+            }
+        },
+        {
+            "id": 415,
+            "image_id": 342,
+            "category_id": 1,
+            "segmentation": [],
+            "area": 15949.878,
+            "bbox": [
+                892.77,
+                324.23,
+                173.18,
+                92.1
             ],
             "iscrowd": 0,
             "attributes": {
