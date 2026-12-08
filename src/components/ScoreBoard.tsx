@@ -173,40 +173,38 @@ const ScoreBoard: React.FC<ScoreBoardProps> = ({
 
   return (
     <div className="w-full overflow-hidden">
-      <div className="flex flex-col gap-2"> 
-        <div className='flex flex-row'>
-          {/* Total Score */}
-          <div className="flex flex-col flex-1 items-center justify-center p-3 bg-gray-50 rounded-lg">
-            <div className="flex items-center gap-2 mb-2">
-              <Award className="text-yellow-300 w-6 h-6 flex-shrink-0" />
-              <span className="text-ocean-dark font-bold text-lg text-center">Total Score</span>
-            </div>
-            <span className={`text-1xl font-bold text-ocean-dark ${isAnimating ? 'animate-pulse' : ''}`}>{displayCumulativeScore}</span>
+      {/* Stat cards: three across when the panel is wide (stacked layout),
+          total on its own row above the other two when the panel is a narrow sidebar */}
+      <div className="grid grid-cols-2 sm:max-[899px]:grid-cols-3 gap-2">
+        {/* Total Score */}
+        <div className="col-span-2 sm:max-[899px]:col-span-1 flex flex-col items-center justify-center p-3 bg-gray-50 rounded-lg">
+          <div className="flex items-center gap-1.5">
+            <Award className="text-yellow-400 w-5 h-5 flex-shrink-0" />
+            <span className="text-gray-700 font-medium text-sm whitespace-nowrap">Total Score</span>
           </div>
+          <span className={`text-2xl font-bold text-ocean-dark ${isAnimating ? 'animate-pulse' : ''}`}>{displayCumulativeScore}</span>
         </div>
-        <div className='flex flex-row mb-1'>
-          {/* Annotation Accuracy */}
-          <div className="flex flex-col flex-1/2 items-center justify-center p-3 bg-gray-50 rounded-lg">
-            <div className="flex items-center gap-2">
-              <Target className="w-5 h-5 text-ocean-medium flex-shrink-0" />
-              <span className="text-gray-700 font-medium text-lg">Accuracy</span>
-            </div>
-            <span className="text-1xl font-bold text-ocean-dark">{accuracy}%</span>
+        {/* Annotation Accuracy */}
+        <div className="flex flex-col items-center justify-center p-3 bg-gray-50 rounded-lg">
+          <div className="flex items-center gap-1.5">
+            <Target className="w-5 h-5 text-ocean-medium flex-shrink-0" />
+            <span className="text-gray-700 font-medium text-sm whitespace-nowrap">Accuracy</span>
           </div>
-          {/* Time Bonus */}
-          <div className="flex flex-col flex-1/2 ml-auto items-center justify-center p-3 bg-gray-50 rounded-lg">
-            <div className="flex items-center gap-2">
-              <Clock className="w-5 h-5 text-ocean-medium flex-shrink-0" />
-              <span className="text-gray-700 font-medium text-lg">Time Bonus</span>
-            </div>
-            <span className="text-1xl font-bold text-ocean-dark">+{actualTimeBonus} pts</span>
+          <span className="text-2xl font-bold text-ocean-dark">{accuracy}%</span>
+        </div>
+        {/* Time Bonus */}
+        <div className="flex flex-col items-center justify-center p-3 bg-gray-50 rounded-lg">
+          <div className="flex items-center gap-1.5">
+            <Clock className="w-5 h-5 text-ocean-medium flex-shrink-0" />
+            <span className="text-gray-700 font-medium text-sm whitespace-nowrap">Time Bonus</span>
           </div>
+          <span className="text-2xl font-bold text-ocean-dark">+{actualTimeBonus}</span>
         </div>
         {/* Feedback Message */}
-        <div className="flex flex-col flex-1 items-center justify-center p-3 bg-gray-50 rounded-lg">
-          <div className={`flex items-center gap-2 mb-2 ${feedbackColor} text-center`}>
+        <div className="col-span-full flex items-center justify-center p-3 bg-gray-50 rounded-lg">
+          <div className={`flex items-center gap-2 ${feedbackColor} text-center`}>
             {feedbackIcon && <div className="flex-shrink-0">{feedbackIcon}</div>}
-            <span className="font-semibold text-lg break-words">{feedbackMsg}</span>
+            <span className="font-semibold text-base break-words">{feedbackMsg}</span>
           </div>
         </div>
       </div>
@@ -215,7 +213,7 @@ const ScoreBoard: React.FC<ScoreBoardProps> = ({
         <h4 className="text-base font-medium text-gray-600 flex items-center gap-2 mb-3">
           <Target className="w-5 h-5 flex-shrink-0" /> Annotation Breakdown
         </h4>
-        <div className={`grid gap-3 ${annotationScores.length === 1 ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2'}`}>
+        <div className={`grid gap-3 ${annotationScores.length === 1 ? 'grid-cols-1' : 'grid-cols-1 sm:max-[899px]:grid-cols-2'}`}>
           {annotationScores.map((item, index) => (
             <div key={index} className="flex flex-row justify-between items-center bg-white border border-gray-200 rounded-lg px-4 py-3 shadow-sm">
               <div className="flex flex-1 items-center gap-3">
