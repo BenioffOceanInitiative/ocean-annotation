@@ -313,8 +313,8 @@ const OceanAnnotationGamePage = () => {
   }, [isTimerRunning]);
 
   return (
-    <div className="min-h-screen bg-ocean-gradient relative">
-      <div className="container mx-auto px-4 pt-4 relative z-50">
+    <div className="game-page bg-ocean-gradient relative">
+      <div className="container mx-auto px-4 pt-2 relative z-50">
         <NavBar
           pageType="annotation"
           bestScore={bestScore}
@@ -324,7 +324,7 @@ const OceanAnnotationGamePage = () => {
 
       <BubbleBackground bubbleCount={30} />
 
-      <div className="container mx-auto py-6 px-4 relative z-10">
+      <div className="container mx-auto pb-4 px-4 relative z-10 game-fill">
 
         {/* Instructions Dialog */}
         <Dialog
@@ -380,7 +380,7 @@ const OceanAnnotationGamePage = () => {
         {/* Start Game screen */}
         {!gameStarted && !showInstructions && (
           <div className="flex justify-center">
-            <div className="w-full max-w-4xl relative aspect-[16/9] bg-white rounded-xl shadow-lg overflow-hidden flex items-center justify-center">
+            <div className="w-full max-w-4xl relative min-h-[300px] sm:aspect-[16/9] sm:max-h-[calc(100dvh-140px)] bg-white rounded-xl shadow-lg flex items-center justify-center">
               <div className="flex items-center justify-center h-full">
                 <div className="p-8 text-center">
                   <Fish className="h-16 w-16 text-ocean-dark mx-auto mb-4" />
@@ -407,9 +407,9 @@ const OceanAnnotationGamePage = () => {
 
         {/* Main annotation UI, only show if gameStarted */}
         {gameStarted && (
-          <div className="flex justify-center">
-            <div className="w-full max-w-6xl space-y-4">
-              <div className="bg-white rounded-xl p-3 shadow-md">
+          <div className="flex justify-center game-fill">
+            <div className="w-full max-w-[1400px] mx-auto gap-4 game-fill">
+              <div className="bg-white rounded-xl p-3 shadow-md shrink-0">
                 <Timer
                   key={timerResetKey}
                   duration={TIMER_DURATION}
@@ -419,8 +419,8 @@ const OceanAnnotationGamePage = () => {
                 />
               </div>
 
-              <div className="flex gap-4">
-                <div className="flex-1 relative aspect-[16/9] bg-white rounded-xl shadow-lg overflow-hidden flex items-center justify-center">
+              <div className="game-row">
+                <div className="game-stage">
                   {selectedImage ? (
                     <Canvas
                       imageUrl={selectedImage.imagePath}
@@ -443,7 +443,7 @@ const OceanAnnotationGamePage = () => {
                   )}
                 </div>
 
-                <div className="w-80 bg-white rounded-xl p-4 shadow-md flex flex-col justify-between">
+                <div className="game-panel bg-white rounded-xl p-4 shadow-md flex flex-col justify-between">
                   {/* Annotation Tools or ScoreBoard */}
                   {!imageSubmitted && selectedImage ? (
                     <div className="flex flex-col gap-3">

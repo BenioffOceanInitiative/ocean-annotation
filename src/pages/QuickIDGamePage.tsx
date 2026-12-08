@@ -66,9 +66,9 @@ const QuickIDGamePage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-ocean-gradient relative">
+    <div className="game-page bg-ocean-gradient relative">
       {/* NavBar Component */}
-      <div className="container mx-auto px-4 pt-4 relative z-50">
+      <div className="container mx-auto px-4 pt-2 relative z-50">
         <NavBar 
           pageType="quickId"
           setShowInstructions={setShowInstructions}
@@ -78,9 +78,9 @@ const QuickIDGamePage: React.FC = () => {
       
       <BubbleBackground bubbleCount={30} />
 
-      <div className="container mx-auto py-6 px-4 relative z-10">
-        <div className="flex justify-center">
-          <div className="w-full max-w-4xl space-y-4">
+      <div className="container mx-auto pb-4 px-4 relative z-10 game-fill">
+        <div className="flex justify-center game-fill">
+          <div className="w-full max-w-[1400px] mx-auto game-fill">
             <QuickIDGame 
               onGameComplete={handleGameComplete}
               showInstructions={showInstructions}

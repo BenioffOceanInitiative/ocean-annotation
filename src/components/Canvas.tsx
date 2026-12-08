@@ -116,6 +116,24 @@ const Canvas: React.FC<CanvasProps> = ({
     }
   }, [targetAnnotations, canvasSize, originalWidth, originalHeight]);
 
+  // Size the canvas so the whole image fits inside the container without cropping
+  const fitToContainer = (img: HTMLImageElement) => {
+    const container = containerRef.current;
+    if (!container) return null;
+
+    const containerWidth = container.clientWidth;
+    const containerHeight = container.clientHeight;
+    if (!containerWidth || !containerHeight || !img.width || !img.height) return null;
+
+    // Use min so the image is fully visible in both directions
+    const newScale = Math.min(containerWidth / img.width, containerHeight / img.height);
+    return {
+      width: Math.round(img.width * newScale),
+      height: Math.round(img.height * newScale),
+      scale: newScale
+    };
+  };
+
   // Load the image - only when imageUrl changes, not on every render
   useEffect(() => {
     // Only reload the image if the URL has actually changed
@@ -134,24 +152,11 @@ const Canvas: React.FC<CanvasProps> = ({
     
     // Set up loading handlers before setting src
     img.onload = () => {
-      if (!containerRef.current) return;
-      
-      // Get container dimensions
-      const container = containerRef.current;
-      const containerWidth = container.clientWidth;
-      const containerHeight = container.clientHeight;
-      
-      // Calculate scale to fill the container completely
-      const scaleX = containerWidth / img.width;
-      const scaleY = containerHeight / img.height;
-      const newScale = Math.max(scaleX, scaleY); // Use max to ensure full coverage
-      
-      // Calculate new dimensions to fill container
-      const newWidth = img.width * newScale;
-      const newHeight = img.height * newScale;
-      
-      setCanvasSize({ width: newWidth, height: newHeight });
-      setScale(newScale);
+      const fitted = fitToContainer(img);
+      if (!fitted) return;
+
+      setCanvasSize({ width: fitted.width, height: fitted.height });
+      setScale(fitted.scale);
       imageRef.current = img;
       setIsImageLoaded(true);
       
@@ -176,51 +181,31 @@ const Canvas: React.FC<CanvasProps> = ({
     };
   }, [imageUrl]);
 
-  // Make canvas responsive to window resize
+  // Keep the canvas fitted to its container whenever the container changes size
+  // (window resize, device rotation, or a layout change around it)
   useEffect(() => {
-    const handleResize = () => {
-      if (!imageRef.current || !containerRef.current) return;
-      const img = imageRef.current;
-      const container = containerRef.current;
-      const containerWidth = container.clientWidth;
-      const containerHeight = container.clientHeight;
-      const scaleX = containerWidth / img.width;
-      const scaleY = containerHeight / img.height;
-      const newScale = Math.max(scaleX, scaleY);
-      const newWidth = img.width * newScale;
-      const newHeight = img.height * newScale;
+    const container = containerRef.current;
+    if (!container || !isImageLoaded) return;
 
-      // Rescale annotation coordinates if canvas size changed
-      const prevSize = prevCanvasSizeRef.current;
-      if (prevSize.width && prevSize.height && (prevSize.width !== newWidth || prevSize.height !== newHeight)) {
-        const rescale = (coord) => ({
-          x: (coord.x / prevSize.width) * newWidth,
-          y: (coord.y / prevSize.height) * newHeight
-        });
-        // Rescale all annotations
-        onAnnotationUpdate(
-          annotations.map(ann => ({
-            ...ann,
-            coordinates: ann.coordinates.map(rescale),
-            _displayCoordinates: ann._displayCoordinates
-              ? ann._displayCoordinates.map(rescale)
-              : undefined
-          }))
-        );
-      }
-      prevCanvasSizeRef.current = { width: newWidth, height: newHeight };
-      setCanvasSize({ width: newWidth, height: newHeight });
-      setScale(newScale);
-      // Redraw canvas after resize
-      requestAnimationFrame(() => {
-        redrawCanvas();
-      });
+    const handleResize = () => {
+      if (!imageRef.current) return;
+      const fitted = fitToContainer(imageRef.current);
+      if (!fitted) return;
+
+      // Annotations are stored in original image coordinates, so they only need
+      // to be redrawn at the new size, never rescaled
+      setCanvasSize(prev =>
+        prev.width === fitted.width && prev.height === fitted.height
+          ? prev
+          : { width: fitted.width, height: fitted.height }
+      );
+      setScale(fitted.scale);
     };
-    window.addEventListener('resize', handleResize);
-    return () => {
-      window.removeEventListener('resize', handleResize);
-    };
-  }, [isImageLoaded, annotations, onAnnotationUpdate]);
+
+    const observer = new ResizeObserver(handleResize);
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [isImageLoaded]);
 
   // Update prevCanvasSizeRef when canvas size changes (e.g., on image load)
   useEffect(() => {
@@ -269,23 +254,12 @@ const Canvas: React.FC<CanvasProps> = ({
     
     // Draw all completed annotations - make sure to scale them for display
     annotations.forEach(annotation => {
-      // Check if we have stored display coordinates 
-      if (annotation._displayCoordinates) {
-        // Use stored display coordinates
-        const displayAnnotation = {
-          ...annotation,
-          coordinates: annotation._displayCoordinates
-        };
-        drawAnnotation(ctx, displayAnnotation);
-      } else {
-        // Scale the original coordinates for display
-        const displayCoordinates = scaleToDisplay(annotation.coordinates);
-        const displayAnnotation = {
-          ...annotation,
-          coordinates: displayCoordinates
-        };
-        drawAnnotation(ctx, displayAnnotation);
-      }
+      // Annotations are stored in original image coordinates; scale them to the
+      // current canvas size so they stay aligned when the canvas is resized
+      drawAnnotation(ctx, {
+        ...annotation,
+        coordinates: scaleToDisplay(annotation.coordinates)
+      });
     });
     
     // Draw the current annotation being created
@@ -546,7 +520,7 @@ const Canvas: React.FC<CanvasProps> = ({
   return (
     <div 
       ref={containerRef} 
-      className="flex items-center justify-center w-full h-full bg-gray-100 rounded-xl overflow-hidden relative"
+      className="flex items-center justify-center w-full h-full overflow-hidden relative"
       style={{ padding: 0 }}
     >
       {/* <div className="absolute top-2 right-2 z-10">
@@ -568,7 +542,7 @@ const Canvas: React.FC<CanvasProps> = ({
       
       <canvas
         ref={canvasRef}
-        className={`cursor-crosshair touch-canvas ${isAndroidTablet ? 'android-tablet-canvas' : ''}`}
+        className={`absolute inset-0 m-auto rounded-xl shadow-lg cursor-crosshair touch-canvas ${isAndroidTablet ? 'android-tablet-canvas' : ''}`}
         width={canvasSize.width}
         height={canvasSize.height}
         style={{ 
@@ -592,7 +566,7 @@ const Canvas: React.FC<CanvasProps> = ({
       ></canvas>
       
       {!isImageLoaded && (
-        <div className="absolute inset-0 flex items-center justify-center">
+        <div className="absolute inset-0 flex items-center justify-center bg-white/90 rounded-xl">
           <div className="animate-pulse flex items-center">
             <div className="w-4 h-4 bg-ocean-medium rounded-full mr-2 animate-bounce"></div>
             Loading image...

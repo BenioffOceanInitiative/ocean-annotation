@@ -394,8 +394,8 @@ const QuickIDGame: React.FC<QuickIDGameProps> = ({
   );
 
   return (
-    <div>
-      <div className="container mx-auto py-0 px-4 relative z-10">
+    <div className="game-fill">
+      <div className="relative z-10 game-fill">
 
         {/* Instructions Modal */}
         {showInstructions && (
@@ -412,10 +412,10 @@ const QuickIDGame: React.FC<QuickIDGameProps> = ({
           </div>
         )}
 
-        <div className="w-full max-w-6xl mx-auto space-y-4">
+        <div className="w-full gap-4 game-fill">
           {/* Game Timer - Only show during active gameplay */}
           {gameStarted && (
-            <div className="bg-white rounded-xl p-3 shadow-md">
+            <div className="bg-white rounded-xl p-3 shadow-md shrink-0">
               <Timer
                 duration={45}
                 onTimeUp={() => endGame()}
@@ -427,9 +427,9 @@ const QuickIDGame: React.FC<QuickIDGameProps> = ({
           )}
 
           {/* Main Game Layout - Conditional Horizontal */}
-          <div className={gameStarted ? "flex gap-4" : "flex justify-center"}>
+          <div className={gameStarted ? "game-row" : "flex justify-center"}>
             {/* Game Area - Takes up most of the space or full width */}
-            <div className={gameStarted ? "flex-1 relative aspect-[16/9] bg-white rounded-xl shadow-lg overflow-hidden flex items-center justify-center" : "w-full max-w-4xl relative aspect-[16/9] bg-white rounded-xl shadow-lg overflow-hidden flex items-center justify-center"}>
+            <div className={gameStarted ? "game-stage bg-white rounded-xl shadow-lg overflow-hidden flex items-center justify-center" : "w-full max-w-4xl relative min-h-[300px] sm:aspect-[16/9] bg-white rounded-xl shadow-lg flex items-center justify-center"}>
               {gameStarted ? (
                 <div className="relative w-full h-full flex items-center justify-center bg-gray-100">
                   {/* Current image with preloaded images */}
@@ -568,10 +568,10 @@ const QuickIDGame: React.FC<QuickIDGameProps> = ({
 
             {/* Sidebar - Controls and Score - Only show during active gameplay */}
             {gameStarted && (
-              <div className="w-80 bg-white rounded-xl p-4 shadow-md flex flex-col justify-between">
+              <div className="game-panel bg-white rounded-xl p-4 shadow-md flex flex-col justify-between">
                 <div className="flex flex-col gap-4">
-                  {/* Current Score */}
-                  <div className="bg-blue-50 p-4 rounded-lg">
+                  {/* Current Score - below the answer buttons when the layout is stacked */}
+                  <div className="bg-blue-50 p-3 rounded-lg order-2 min-[900px]:order-1">
                     <div className="flex justify-between items-center mb-2">
                       <h3 className="font-bold text-ocean-dark">Current Score</h3>
                       <div className="text-3xl font-bold text-ocean-dark">
@@ -604,32 +604,32 @@ const QuickIDGame: React.FC<QuickIDGameProps> = ({
                   </div>
                   
                   {/* Answer buttons */}
-                  <div className="flex flex-col gap-3">
+                  <div className="flex flex-col gap-3 order-1 min-[900px]:order-2">
                     <p className="text-sm text-gray-700 text-center">
-                      Click the correct identification for the image.
+                      What is in the image?
                     </p>
-                    <div className="flex flex-col gap-3">
+                    <div className="grid grid-cols-3 min-[900px]:grid-cols-1 gap-3">
                       <Button
-                        className="h-16 text-lg bg-blue-500 hover:bg-blue-600 text-white"
+                        className="h-14 text-lg bg-blue-500 hover:bg-blue-600 text-white"
                         onClick={() => handleAnswer("shark")}
                       >
                         Shark
                       </Button>
                       <Button
-                        className="h-16 text-lg bg-green-500 hover:bg-green-600 text-white"
+                        className="h-14 text-lg bg-green-500 hover:bg-green-600 text-white"
                         onClick={() => handleAnswer("kelp")}
                       >
                         Kelp
                       </Button>
                       <Button
-                        className="h-16 text-lg bg-purple-500 hover:bg-purple-600 text-white"
+                        className="h-14 text-lg bg-purple-500 hover:bg-purple-600 text-white"
                         onClick={() => handleAnswer("dolphin")}
                       >
                         Dolphin
                       </Button>
                     </div>
                     <p className="text-sm text-gray-700 text-center">
-                      The faster you answer, the more points you get!
+                      Faster answers score more points!
                     </p>
                   </div>
                 </div>

@@ -311,3 +311,81 @@ canvas.touch-canvas {
 .music-control-ocean input[type="range"] {
   accent-color: #3b82f6;
 }
+/* ------------------------------------------------------------------
+   Game layout shared by the Ocean Annotation and Quick ID games.
+
+   Narrow windows (< 900px): the image sits above the controls panel and
+   the page scrolls.
+   Wide windows (>= 900px): the page is locked to the viewport height and
+   the image is sized from BOTH the free width and the free height, so the
+   whole game is visible without scrolling and the image is never cropped.
+   ------------------------------------------------------------------ */
+.game-page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Passes the remaining page height down to the game row */
+.game-fill {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.game-row {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.game-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 60vh;
+  max-height: 60dvh;
+}
+
+.game-panel {
+  width: 100%;
+}
+
+@media (min-width: 900px) {
+  .game-page {
+    height: 100vh;
+    height: 100dvh;
+    /* Below this the page scrolls instead of squeezing the game further */
+    min-height: 520px;
+  }
+
+  .game-row {
+    --panel-w: 20rem;
+    /* Largest 16:9 box that fits beside the panel and inside the free height */
+    --stage-w: min(100cqw - var(--panel-w) - 1rem, 100cqh * 16 / 9);
+    flex: 1 1 0;
+    min-height: 0;
+    flex-direction: row;
+    justify-content: center;
+    align-items: flex-start;
+    container-type: size;
+  }
+
+  .game-stage {
+    flex: none;
+    width: var(--stage-w);
+    max-height: none;
+  }
+
+  .game-panel {
+    flex: none;
+    width: var(--panel-w);
+    /* Match the image height, grow if the content needs it, scroll as a last resort */
+    min-height: calc(var(--stage-w) * 9 / 16);
+    max-height: 100cqh;
+    overflow-y: auto;
+  }
+}
