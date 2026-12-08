@@ -16,13 +16,18 @@ export default defineConfig(({ mode }) => ({
     sourcemap: mode === 'development',
     // Chunk size warning limit
     chunkSizeWarningLimit: 1000,
-    // Rollup options
-    rollupOptions: {
+    // Rolldown options (Vite 8 bundles with Rolldown instead of Rollup)
+    rolldownOptions: {
       output: {
         // Split chunks for better caching
-        manualChunks: {
-          vendor: ['react', 'react-dom'],
-          // Add other large dependencies here
+        codeSplitting: {
+          groups: [
+            {
+              name: 'vendor',
+              test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/,
+            },
+            // Add other large dependencies here
+          ],
         },
       },
     },
