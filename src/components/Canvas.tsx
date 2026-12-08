@@ -58,6 +58,15 @@ const Canvas: React.FC<CanvasProps> = ({
 
   const LABEL_HEIGHT = 16;
 
+  // Render at the screen's pixel density (capped) so small targets stay sharp
+  const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+
+  // Magnifier shown next to the pointer to help spot and box small targets
+  const LOUPE_SIZE = 150; // px
+  const LOUPE_ZOOM = 3; // magnification relative to the displayed image
+  const loupeRef = useRef<HTMLCanvasElement>(null);
+  const [loupePos, setLoupePos] = useState<{ x: number; y: number } | null>(null);
+
   // Update local state when prop changes
   useEffect(() => {
     setLocalShowGroundTruth(showGroundTruth);
@@ -216,8 +225,8 @@ const Canvas: React.FC<CanvasProps> = ({
   useEffect(() => {
     if (isImageLoaded && canvasRef.current && imageRef.current) {
       const canvas = canvasRef.current;
-      canvas.width = canvasSize.width;
-      canvas.height = canvasSize.height;
+      canvas.width = Math.round(canvasSize.width * pixelRatio);
+      canvas.height = Math.round(canvasSize.height * pixelRatio);
       redrawCanvas();
     }
   }, [isImageLoaded, canvasSize]);
@@ -240,16 +249,21 @@ const Canvas: React.FC<CanvasProps> = ({
     
     if (!canvas || !ctx || !imageRef.current) return;
     
+    // Work in CSS pixels; the backing store is pixelRatio times larger
+    const displayWidth = canvas.width / pixelRatio;
+    const displayHeight = canvas.height / pixelRatio;
+    ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+
     // Clear the canvas
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.clearRect(0, 0, displayWidth, displayHeight);
     
     // Draw the image
     ctx.drawImage(
       imageRef.current,
       0,
       0,
-      canvas.width,
-      canvas.height
+      displayWidth,
+      displayHeight
     );
     
     // Draw all completed annotations - make sure to scale them for display
@@ -287,10 +301,89 @@ const Canvas: React.FC<CanvasProps> = ({
     const { offsetX, offsetY } = getCanvasCoordinates(e);
     // Keep cursor as crosshair
     setCursorStyle('crosshair');
+    // Follow the mouse with the magnifier. Touch screens also fire emulated
+    // mouse events after a tap; ignore those so the magnifier does not get stuck
+    if (Date.now() - touchStartTimeRef.current < 1000) return;
+    setLoupePos(disabled ? null : { x: offsetX, y: offsetY });
+  };
+
+  // Draw the magnifier: a zoomed view of the source image around the pointer
+  useEffect(() => {
+    const loupe = loupeRef.current;
+    const img = imageRef.current;
+    if (!loupe || !img || !loupePos || !canvasSize.width) return;
+    const ctx = loupe.getContext('2d');
+    if (!ctx) return;
+
+    ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    ctx.fillStyle = '#1f2937';
+    ctx.fillRect(0, 0, LOUPE_SIZE, LOUPE_SIZE);
+
+    // Source region in image pixels, clipped to the image bounds
+    const imagePerDisplayPx = img.width / canvasSize.width;
+    const zoom = LOUPE_ZOOM;
+    const half = LOUPE_SIZE / 2;
+    const srcLeft = (loupePos.x - half / zoom) * imagePerDisplayPx;
+    const srcTop = (loupePos.y - half / zoom) * imagePerDisplayPx;
+    const srcSize = (LOUPE_SIZE / zoom) * imagePerDisplayPx;
+    const clipLeft = Math.max(0, srcLeft);
+    const clipTop = Math.max(0, srcTop);
+    const clipRight = Math.min(img.width, srcLeft + srcSize);
+    const clipBottom = Math.min(img.height, srcTop + srcSize);
+    if (clipRight > clipLeft && clipBottom > clipTop) {
+      const toLoupe = LOUPE_SIZE / srcSize;
+      ctx.drawImage(
+        img,
+        clipLeft, clipTop, clipRight - clipLeft, clipBottom - clipTop,
+        (clipLeft - srcLeft) * toLoupe, (clipTop - srcTop) * toLoupe,
+        (clipRight - clipLeft) * toLoupe, (clipBottom - clipTop) * toLoupe
+      );
+    }
+
+    // Box being drawn, in magnifier coordinates
+    if (currentAnnotation && currentAnnotation.coordinates.length >= 2) {
+      const [start, end] = currentAnnotation.coordinates;
+      const mapX = (x: number) => (x - loupePos.x) * zoom + half;
+      const mapY = (y: number) => (y - loupePos.y) * zoom + half;
+      ctx.strokeStyle = currentAnnotation.color;
+      ctx.lineWidth = 2;
+      ctx.strokeRect(
+        mapX(Math.min(start.x, end.x)),
+        mapY(Math.min(start.y, end.y)),
+        Math.abs(end.x - start.x) * zoom,
+        Math.abs(end.y - start.y) * zoom
+      );
+    }
+
+    // Crosshair marking the exact pointer position
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(half - 10, half);
+    ctx.lineTo(half + 10, half);
+    ctx.moveTo(half, half - 10);
+    ctx.lineTo(half, half + 10);
+    ctx.stroke();
+  }, [loupePos, currentAnnotation, canvasSize, isImageLoaded]);
+
+  // Where to place the magnifier inside the container: above the pointer,
+  // or below it when there is no room, and never outside the container
+  const getLoupeStyle = (): React.CSSProperties => {
+    const container = containerRef.current;
+    if (!container || !loupePos) return { display: 'none' };
+    const GAP = 28;
+    const canvasLeft = (container.clientWidth - canvasSize.width) / 2;
+    const canvasTop = (container.clientHeight - canvasSize.height) / 2;
+    const pointerX = canvasLeft + loupePos.x;
+    const pointerY = canvasTop + loupePos.y;
+    const left = Math.max(0, Math.min(container.clientWidth - LOUPE_SIZE, pointerX - LOUPE_SIZE / 2));
+    let top = pointerY - LOUPE_SIZE - GAP;
+    if (top < 0) top = pointerY + GAP;
+    return { left, top, width: LOUPE_SIZE, height: LOUPE_SIZE };
   };
 
   const handlePointerDown = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
-    if (!canvasRef.current) return;
+    if (!canvasRef.current || disabled) return;
     
     e.preventDefault(); // Prevent default browser behavior
     
@@ -298,6 +391,7 @@ const Canvas: React.FC<CanvasProps> = ({
     
     // Handle touch event
     if ('touches' in e) {
+      touchStartTimeRef.current = Date.now();
       const touch = e.touches[0];
       const rect = canvasRef.current?.getBoundingClientRect();
       if (!rect) return;
@@ -305,6 +399,8 @@ const Canvas: React.FC<CanvasProps> = ({
       offsetX = touch.clientX - rect.left;
       offsetY = touch.clientY - rect.top;
     } else {
+      // Ignore the emulated mouse press that follows a touch
+      if (Date.now() - touchStartTimeRef.current < 1000) return;
       // Handle mouse event
       const { offsetX: mouseX, offsetY: mouseY } = getCanvasCoordinates(e);
       offsetX = mouseX;
@@ -313,6 +409,7 @@ const Canvas: React.FC<CanvasProps> = ({
     
     // Start drawing
     setIsDrawing(true);
+    setLoupePos({ x: offsetX, y: offsetY });
     touchStartRef.current = { x: offsetX, y: offsetY };
     setCurrentAnnotation({
       id: Date.now().toString(),
@@ -425,6 +522,8 @@ const Canvas: React.FC<CanvasProps> = ({
       offsetY = mouseY;
     }
     
+    setLoupePos({ x: offsetX, y: offsetY });
+
     // For rectangle, we update the second coordinate (end point)
     const updatedAnnotation = { ...currentAnnotation };
     if (updatedAnnotation.coordinates.length === 1) {
@@ -447,6 +546,9 @@ const Canvas: React.FC<CanvasProps> = ({
     
     // Handle touch event
     if ('changedTouches' in e) {
+      // On touch there is no hover, so the magnifier goes away with the finger
+      setLoupePos(null);
+      touchStartTimeRef.current = Date.now();
       const touch = e.changedTouches[0];
       const rect = canvasRef.current?.getBoundingClientRect();
       if (!rect) return;
@@ -498,6 +600,7 @@ const Canvas: React.FC<CanvasProps> = ({
 
   // Handle pointer cancel/leave events for touch devices
   const handlePointerCancel = () => {
+    setLoupePos(null);
     if (isDrawing) {
       setIsDrawing(false);
       setCurrentAnnotation(null);
@@ -543,9 +646,11 @@ const Canvas: React.FC<CanvasProps> = ({
       <canvas
         ref={canvasRef}
         className={`absolute inset-0 m-auto rounded-xl shadow-lg cursor-crosshair touch-canvas ${isAndroidTablet ? 'android-tablet-canvas' : ''}`}
-        width={canvasSize.width}
-        height={canvasSize.height}
+        width={Math.round(canvasSize.width * pixelRatio)}
+        height={Math.round(canvasSize.height * pixelRatio)}
         style={{ 
+          width: canvasSize.width,
+          height: canvasSize.height,
           display: isImageLoaded ? 'block' : 'none',
           opacity: isImageLoaded ? 1 : 0,
           transition: 'opacity 0.2s ease-in-out',
@@ -564,6 +669,18 @@ const Canvas: React.FC<CanvasProps> = ({
         onTouchEnd={handlePointerUp}
         onTouchCancel={handlePointerCancel}
       ></canvas>
+
+      {/* Magnifier - never intercepts pointer events */}
+      {loupePos && !disabled && isImageLoaded && (
+        <canvas
+          ref={loupeRef}
+          aria-hidden="true"
+          width={Math.round(LOUPE_SIZE * pixelRatio)}
+          height={Math.round(LOUPE_SIZE * pixelRatio)}
+          className="absolute rounded-full border-2 border-white shadow-xl pointer-events-none z-10"
+          style={getLoupeStyle()}
+        />
+      )}
       
       {!isImageLoaded && (
         <div className="absolute inset-0 flex items-center justify-center bg-white/90 rounded-xl">

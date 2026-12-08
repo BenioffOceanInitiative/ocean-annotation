@@ -138,4 +138,11 @@ export const labelColors: { [key: string]: string } = {
   'Fish': '#f59e0b', // Amber
   'Dolphin': '#ec4899', // Pink
   'Coral': '#ef4444', // Red
+  'Swimmer': '#f97316', // Orange
+  'Surfer': '#a855f7', // Violet
+  'Bat Ray': '#14b8a6', // Teal
+  'Bird': '#eab308', // Yellow
+  'Boat': '#64748b', // Slate
+  'Seal': '#d946ef', // Fuchsia
+  'Kayaker': '#06b6d4', // Cyan
 };

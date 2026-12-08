@@ -451,32 +451,38 @@ const OceanAnnotationGamePage = () => {
                         Drag to draw boxes around objects in the image. <br />
                       </p>
                       <div className="flex flex-col gap-3">
-                        <div className="flex flex-wrap gap-2 justify-center">
-                          {availableLabels.map((label) => (
-                            <Button
-                              key={label}
-                              variant="outline"
-                              size="sm"
-                              onClick={() => handleLabelChange(label)}
-                              className={`text-xs ${currentLabel === label
-                                  ? `bg-${labelColors[label]?.slice(1)}/20 border-${labelColors[label]?.slice(1)}/30 text-${labelColors[label]?.slice(1)}`
-                                  : ''
-                                }`}
-                              style={{
-                                borderColor: currentLabel === label ? labelColors[label] : undefined,
-                                color: currentLabel === label ? labelColors[label] : undefined
-                              }}
-                            >
-                              {label}
-                            </Button>
-                          ))}
+                        <div className="grid grid-cols-2 sm:grid-cols-4 min-[900px]:grid-cols-2 gap-2">
+                          {availableLabels.map((label) => {
+                            const isSelected = currentLabel === label;
+                            const color = labelColors[label] || '#FF719A';
+                            return (
+                              <Button
+                                key={label}
+                                variant="outline"
+                                onClick={() => handleLabelChange(label)}
+                                aria-pressed={isSelected}
+                                className="h-auto min-h-[44px] w-full px-2 py-1.5 text-sm leading-tight whitespace-normal justify-start gap-2 border-2"
+                                style={isSelected ? {
+                                  borderColor: color,
+                                  backgroundColor: `${color}1f`,
+                                  color: '#1e293b',
+                                  fontWeight: 600
+                                } : undefined}
+                              >
+                                <span
+                                  className="h-3 w-3 rounded-full flex-shrink-0"
+                                  style={{ backgroundColor: color }}
+                                />
+                                <span className="text-left">{label}</span>
+                              </Button>
+                            );
+                          })}
                         </div>
 
                         <Button
                           variant="outline"
-                          size="sm"
                           onClick={handleClearAnnotations}
-                          className="text-gray-500 hover:text-red-500 flex items-center gap-2"
+                          className="min-h-[44px] text-gray-500 hover:text-red-500 flex items-center gap-2"
                         >
                           <Trash2 className="h-4 w-4" />
                           Clear All

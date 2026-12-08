@@ -211,7 +211,7 @@ const ScoreBoard: React.FC<ScoreBoardProps> = ({
         </div>
       </div>
       {/* Annotation breakdown (optional, can be toggled or shown below) */}
-      <div className="mt-6 w-full overflow-hidden">
+      <div className="mt-3 w-full overflow-hidden">
         <h4 className="text-base font-medium text-gray-600 flex items-center gap-2 mb-3">
           <Target className="w-5 h-5 flex-shrink-0" /> Annotation Breakdown
         </h4>
